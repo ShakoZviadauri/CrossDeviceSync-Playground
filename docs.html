@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CrossDeviceSync Documentation</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --accent: #4058d6;
+        --accent-strong: #2532a4;
+        --surface: #eef1f8;
+        --card-bg: #ffffff;
+        --border: #d4daec;
+        --border-strong: #c1c9e4;
+        --text: #17203c;
+        --text-muted: #6a7392;
+        --shadow-soft: 0 22px 55px rgba(24, 32, 72, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .page-header {
+        background: linear-gradient(135deg, rgba(64, 88, 214, 0.95), rgba(25, 42, 117, 0.9));
+        color: #fff;
+        padding: 28px 32px;
+        box-shadow: 0 18px 45px rgba(21, 33, 92, 0.25);
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+      }
+
+      .page-header__inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .branding {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .branding h1 {
+        margin: 0;
+        font-size: 1.85rem;
+        letter-spacing: 0.2px;
+      }
+
+      .branding p {
+        margin: 0;
+        max-width: 760px;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.28);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(16, 25, 80, 0.2);
+      }
+
+      .nav-link--active {
+        background: #fff;
+        color: var(--accent-strong);
+        box-shadow: 0 12px 28px rgba(11, 18, 62, 0.22);
+      }
+
+      main {
+        max-width: 1080px;
+        margin: 0 auto 96px;
+        padding: 48px 32px 96px;
+        display: grid;
+        gap: 32px;
+      }
+
+      article {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px;
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      article h2 {
+        margin: 0;
+        font-size: 1.4rem;
+        color: var(--accent-strong);
+        letter-spacing: 0.4px;
+      }
+
+      article h3 {
+        margin: 18px 0 8px;
+        font-size: 1.05rem;
+        color: var(--accent);
+      }
+
+      article p {
+        margin: 0;
+        line-height: 1.6;
+        color: var(--text-muted);
+        font-size: 0.96rem;
+      }
+
+      article ul,
+      article ol {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      pre {
+        background: rgba(16, 28, 70, 0.9);
+        color: #e9edff;
+        padding: 18px 24px;
+        border-radius: 14px;
+        overflow-x: auto;
+        font-size: 0.9rem;
+      }
+
+      code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      a.inline {
+        color: var(--accent-strong);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(64, 88, 214, 0.35);
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        font-size: 0.9rem;
+      }
+
+      table thead {
+        background: rgba(64, 88, 214, 0.08);
+        color: var(--accent-strong);
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+      }
+
+      table th,
+      table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(64, 88, 214, 0.15);
+        color: var(--accent-strong);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .footnote {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 720px) {
+        article {
+          padding: 26px;
+        }
+        main {
+          padding: 36px 20px 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="page-header__inner">
+        <div class="branding">
+          <h1>CrossDeviceSync Documentation</h1>
+          <p>
+            Reference guide, integration checklists, and ready-to-run snippets for keeping AJAX-driven state in sync across
+            tabs, windows, and devices.
+          </p>
+        </div>
+        <nav class="nav-links">
+          <a href="./index.html" class="nav-link">Interactive Playground</a>
+          <a href="./docs.html" class="nav-link nav-link--active">Documentation &amp; Examples</a>
+          <a href="docs/cross-device-sync.md" class="nav-link" download>Download Markdown</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <article id="contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a class="inline" href="#overview">Overview</a></li>
+          <li><a class="inline" href="#installation">Installation</a></li>
+          <li><a class="inline" href="#quick-start">Quick Start</a></li>
+          <li><a class="inline" href="#typescript">TypeScript &amp; Tooling</a></li>
+          <li><a class="inline" href="#distribution">Distribution Formats</a></li>
+          <li><a class="inline" href="#configuration">Configuration Reference</a></li>
+          <li><a class="inline" href="#presets">Presets</a></li>
+          <li><a class="inline" href="#api">Instance API</a></li>
+          <li><a class="inline" href="#patterns">Integration Patterns</a></li>
+          <li><a class="inline" href="#testing">Testing &amp; Diagnostics</a></li>
+          <li><a class="inline" href="#architecture">Architecture &amp; Message Flow</a></li>
+          <li><a class="inline" href="#transports">Transports</a></li>
+          <li><a class="inline" href="#queue">Offline Queue &amp; Recovery</a></li>
+          <li><a class="inline" href="#lifecycle">Lifecycle Timeline</a></li>
+          <li><a class="inline" href="#frameworks">Framework Recipes</a></li>
+          <li><a class="inline" href="#sandbox-guide">Playground Guide</a></li>
+          <li><a class="inline" href="#faq">FAQ &amp; Troubleshooting</a></li>
+        </ol>
+      </article>
+
+      <article id="overview">
+        <h2>Overview</h2>
+        <p>
+          CrossDeviceSync wraps the heavy lifting required to keep browser state in sync: BroadcastChannel publishing, localStorage
+          fallbacks, optional polling, and an offline queue. Initialize an instance with <code>create</code> or
+          <code>createBasic</code>, wire in your AJAX flows, and updates from any tab/device propagate automatically.
+        </p>
+        <p>
+          The package now ships with TypeScript declaration files, dual UMD/ESM entry points, and battle-tested transport templates,
+          making it straightforward to integrate into modern toolchains or legacy browser environments.
+        </p>
+        <ul>
+          <li><span class="chip">Transports</span> BroadcastChannel primary with localStorage fallback.</li>
+          <li><span class="chip">Offline queue</span> Buffer outbound messages until connectivity returns.</li>
+          <li><span class="chip">Hooks</span> Fine-grained lifecycle callbacks for analytics and UI refreshes.</li>
+          <li><span class="chip">Presets</span> Opinionated defaults for AJAX, realtime dashboards, and monitoring views.</li>
+        </ul>
+      </article>
+
+      <article id="installation">
+        <h2>Installation</h2>
+        <h3>Include the bundle</h3>
+        <p>Download or reference <code>utils/cross-device-sync.js</code>. It ships as a UMD module:</p>
+        <pre><code>// CommonJS
+const { create, createBasic, presets } = require('./utils/cross-device-sync');
+
+// ES modules / bundlers
+import { create, createBasic, presets } from './utils/cross-device-sync';
+
+// Browser global
+&lt;script src="./utils/cross-device-sync.js"&gt;&lt;/script&gt;
+// exposes window.CrossDeviceSync</code></pre>
+
+        <h3>Minimum requirements</h3>
+        <ul>
+          <li><strong>userId</strong>: shared identifier across tabs/devices.</li>
+          <li><strong>getState</strong>: callback that retrieves the latest canonical snapshot.</li>
+          <li>Optional polyfills: <code>BroadcastChannel</code> (auto-fallback to localStorage), <code>Promise</code>.</li>
+        </ul>
+      </article>
+
+      <article id="quick-start">
+        <h2>Quick Start</h2>
+        <h3>createBasic in 60 seconds</h3>
+        <pre><code>const sync = CrossDeviceSync.createBasic({
+  userId: currentUserId,
+  getState(done) {
+    fetch('/api/session/state')
+      .then((res) => res.json())
+      .then(done);
+  },
+  onUpdate(snapshot) {
+    renderDashboard(snapshot);
+  },
+});
+
+// Broadcast after successful mutation
+saveProfile(formData).then((profile) => {
+  sync.broadcast({ type: 'profile-update', profile });
+});</code></pre>
+
+        <h3>Full control with create</h3>
+        <pre><code>const sync = CrossDeviceSync.create({
+  userId: currentUserId,
+  getState: fetchDashboardState,
+  refreshUI: renderDashboard,
+  validateInbound(message) {
+    return message.type === 'dashboard-sync';
+  },
+  ...CrossDeviceSync.presets.dashboard({ pollInterval: 5000 }),
+});</code></pre>
+
+        <p class="footnote">
+          Tip: call <code>sync.destroy()</code> on SPA route changes or before the page unloads to detach listeners cleanly.
+        </p>
+      </article>
+
+      <article id="typescript">
+        <h2>TypeScript &amp; Tooling</h2>
+        <p>
+          The repository ships with first-class typings at <code>types/cross-device-sync.d.ts</code>. When bundling or publishing,
+          point your build tooling at the <code>types/</code> directory or set <code>"types"</code> in <code>package.json</code>.
+        </p>
+        <pre><code>// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "cross-device-sync": ["./utils/cross-device-sync.esm.js"],
+      "cross-device-sync/*": ["./types/cross-device-sync.d.ts"]
+    }
+  }
+}</code></pre>
+        <p>
+          Typings expose <code>CrossDeviceSyncConfig</code>, <code>CrossDeviceSyncInstance</code>, and helpers for transport factories
+          so your editor provides IntelliSense for every hook and lifecycle method.
+        </p>
+      </article>
+
+      <article id="distribution">
+        <h2>Distribution Formats</h2>
+        <p>
+          Three distribution entry points are now available:
+        </p>
+        <ul>
+          <li><strong>UMD</strong> &mdash; <code>utils/cross-device-sync.js</code> for direct <code>&lt;script&gt;</code> tags or CommonJS <code>require()</code>.</li>
+          <li><strong>ES Module</strong> &mdash; <code>utils/cross-device-sync.esm.js</code> for <code>import { create } from './cross-device-sync.esm.js'</code> in modern bundlers.</li>
+          <li><strong>Type declarations</strong> &mdash; <code>types/cross-device-sync.d.ts</code> for TypeScript and IntelliSense.</li>
+        </ul>
+        <pre><code>// ESM usage
+import CrossDeviceSync, { create, createBasic, presets } from './utils/cross-device-sync.esm.js';
+
+const sync = create({
+  userId,
+  getState: (done) =&gt; fetch('/api/state').then((r) =&gt; r.json()).then(done),
+  refreshUI: render,
+});</code></pre>
+        <p class="footnote">
+          When publishing to npm, set <code>"module": "./utils/cross-device-sync.esm.js"</code> and
+          <code>"types": "./types/cross-device-sync.d.ts"</code> to auto-wire bundlers and TypeScript.
+        </p>
+      </article>
+
+      <article id="configuration">
+        <h2>Configuration Reference</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>userId</code></td>
+              <td>string | number</td>
+              <td><em>required</em></td>
+              <td>Shared identifier across devices; used to discard foreign messages.</td>
+            </tr>
+            <tr>
+              <td><code>getState(done)</code></td>
+              <td>function</td>
+              <td><em>required</em></td>
+              <td>Fetch the authoritative snapshot and call <code>done(snapshot)</code> when ready.</td>
+            </tr>
+            <tr>
+              <td><code>broadcastChannelName</code></td>
+              <td>string</td>
+              <td><code>"cross-device-sync"</code></td>
+              <td>Channel name used when BroadcastChannel is available.</td>
+            </tr>
+            <tr>
+              <td><code>enableOfflineQueue</code></td>
+              <td>boolean</td>
+              <td><code>true</code></td>
+              <td>Store outbound envelopes while offline; flushed automatically on reconnect.</td>
+            </tr>
+            <tr>
+              <td><code>onRemoteEvent(message)</code></td>
+              <td>function</td>
+              <td>null</td>
+              <td>Called for every inbound message accepted by validation hooks.</td>
+            </tr>
+            <tr>
+              <td><code>refreshOnMessage</code></td>
+              <td>boolean</td>
+              <td><code>true</code></td>
+              <td>Triggers <code>refresh()</code> automatically after inbound events.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footnote">
+          Full list available in <code>utils/cross-device-sync.js</code>. All options can be patched at runtime via
+          <code>sync.updateConfig()</code>.
+        </p>
+      </article>
+
+      <article id="presets">
+        <h2>Presets</h2>
+        <p>
+          Presets bundle sensible defaults for common product styles. Merge them into <code>CrossDeviceSync.create()</code> and
+          override only the knobs you need.
+        </p>
+        <pre><code>const ajaxConfig = CrossDeviceSync.presets.ajax({
+  broadcastDebounce: 200,
+  onRemoteEvent: (message) =&gt; analytics.track('remote', message),
+});
+
+const sync = CrossDeviceSync.create({
+  userId,
+  getState,
+  refreshUI,
+  ...ajaxConfig,
+});</code></pre>
+        <ul>
+          <li><strong>presets.ajax</strong> &mdash; Debounced broadcasts, polling enabled, offline queue on.</li>
+          <li><strong>presets.realtime</strong> &mdash; Broadcast throttling, polling disabled, focus on immediate events.</li>
+          <li><strong>presets.dashboard</strong> &mdash; Emits diffs only, 5s polling, tuned for monitoring UIs.</li>
+        </ul>
+      </article>
+
+      <article id="api">
+        <h2>Instance API</h2>
+        <h3>Core methods</h3>
+        <ul>
+          <li><code>sync.broadcast(payload?)</code> &mdash; Debounced/throttled broadcast, returns <code>true</code> if any transport succeeds.</li>
+          <li><code>sync.refresh(callback?)</code> &mdash; Debounced refresh, resolves with the newest snapshot.</li>
+          <li><code>sync.updateConfig(patch)</code> &mdash; Live-update configuration. Transport/polling is re-initialised when relevant keys change.</li>
+          <li><code>sync.getQueueSize()</code> &mdash; Inspect offline queue length.</li>
+          <li><code>sync.destroy()</code> &mdash; Tear down transports and timers.</li>
+        </ul>
+
+        <h3>Lifecycle hooks</h3>
+        <ul>
+          <li><code>onRemoteEvent(message, meta)</code> &mdash; Fired for every accepted inbound message.</li>
+          <li><code>beforeBroadcast(payload)</code> &mdash; Return <code>false</code> to cancel; ideal for analytics gating.</li>
+          <li><code>afterBroadcast(info)</code> &mdash; Inspect <code>{ payload, envelope, success, queued }</code>.</li>
+          <li><code>beforeRefresh()</code>, <code>afterRefresh(snapshot)</code> &mdash; Wrap network calls or update UI post-refresh.</li>
+        </ul>
+      </article>
+
+      <article id="patterns">
+        <h2>Integration Patterns</h2>
+        <h3>Broadcast after AJAX success</h3>
+        <pre><code>function saveProfile(data) {
+  return api.updateProfile(data).then(function (result) {
+    sync.broadcast({ type: 'profile-update', payload: result });
+    return result;
+  });
+}</code></pre>
+
+        <h3>Guard inbound messages</h3>
+        <pre><code>const sync = CrossDeviceSync.create({
+  userId,
+  getState,
+  refreshUI,
+  validateInbound(message) {
+    return message && message.type === 'cart-update';
+  },
+  shouldProcessMessage(message) {
+    return message.payload.storeId === currentStoreId;
+  },
+});</code></pre>
+
+        <h3>Custom transport (WebSocket)</h3>
+        <pre><code>function socketTransport(context) {
+  const socket = new WebSocket(SYNC_ENDPOINT);
+
+  socket.onmessage = (event) =&gt; {
+    context.onMessage(JSON.parse(event.data), { transport: 'websocket' });
+  };
+
+  return {
+    type: 'websocket',
+    publish(envelope) {
+      socket.send(JSON.stringify(envelope));
+      return true;
+    },
+    destroy() {
+      socket.close();
+    },
+  };
+}
+
+sync.registerTransport(socketTransport);</code></pre>
+      </article>
+
+      <article id="testing">
+        <h2>Testing &amp; Diagnostics</h2>
+        <ul>
+          <li>
+            Enable debug tracing:
+            <pre><code>sync.updateConfig({
+  debug: true,
+  debugLogger(event, detail) {
+    console.log('[sync]', event, detail);
+  },
+});</code></pre>
+          </li>
+          <li><strong>Offline queue</strong>: call <code>sync.getQueueSize()</code> after toggling network conditions to ensure broadcasts are staged correctly.</li>
+          <li><strong>Mock transports</strong>: swap in <code>sync.registerTransport()</code> to capture envelopes during unit tests.</li>
+          <li>
+            <strong>Node smoke tests</strong>: run <code>node tests/cross-device-sync.test.js</code> to execute the in-repo queue and transport assertions.
+            The test file stubs <code>window</code>, <code>document</code>, and storage objects so it can run without a browser.
+          </li>
+        </ul>
+      </article>
+
+      <article id="architecture">
+        <h2>Architecture &amp; Message Flow</h2>
+        <p>
+          CrossDeviceSync wraps outbound messages in a lightweight envelope and distributes them to every active transport. When
+          an envelope arrives in another tab, the library validates it, stores it in the offline queue if necessary, and triggers
+          your refresh pipeline.
+        </p>
+        <ol>
+          <li><strong>Local mutation</strong>: call <code>sync.broadcast(payload)</code> after a successful AJAX mutation.</li>
+          <li><strong>Envelope creation</strong>: user id, tab id, timestamp, and payload are merged via <code>buildMessage</code>.</li>
+          <li><strong>Transport fan-out</strong>: BroadcastChannel posts instantly; localStorage fires a storage event as fallback.</li>
+          <li><strong>Validation</strong>: remote tabs run <code>validateInbound</code> and <code>shouldProcessMessage</code>.</li>
+          <li><strong>Lifecycle hooks</strong>: <code>onRemoteEvent</code>, optional <code>refresh()</code>, and <code>refreshUI</code> fire.</li>
+          <li><strong>Snapshot sync</strong>: your <code>getState</code> callback hydrates the canonical snapshot for all tabs.</li>
+        </ol>
+        <p class="footnote">
+          Use the playground timeline to observe each step: outbound broadcast, arrival in another tab, queue status, and snapshot refresh.
+        </p>
+      </article>
+
+      <article id="transports">
+        <h2>Transports</h2>
+        <p>
+          CrossDeviceSync ships with two transports that cover modern and legacy browsers. You can supplement or replace them with
+          custom transports using <code>registerTransport()</code>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Availability</th>
+              <th>Characteristics</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BroadcastChannel</strong></td>
+              <td>Modern Chromium, Firefox, Safari</td>
+              <td>Near-zero latency, scoped to channel name, no need for serialization beyond <code>postMessage</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>localStorage</strong></td>
+              <td>All evergreen browsers, IE 11</td>
+              <td>Serialises JSON into <code>localStorage</code> and clears it after 100ms; relies on <code>storage</code> events.</td>
+            </tr>
+            <tr>
+              <td><strong>Custom</strong></td>
+              <td>Your implementation</td>
+              <td>
+                Must return an object with <code>publish(envelope)</code> and <code>destroy()</code>. Call
+                <code>context.onMessage(payload, meta)</code> to feed inbound events.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Service Worker bridge</h3>
+        <pre><code>// main thread transport
+function serviceWorkerTransport(context) {
+  if (!navigator.serviceWorker?.controller) {
+    return null;
+  }
+
+  navigator.serviceWorker.addEventListener('message', (event) =&gt; {
+    if (event.data?.type === 'sync-envelope') {
+      context.onMessage(event.data.payload, { transport: 'service-worker' });
+    }
+  });
+
+  return {
+    type: 'service-worker',
+    publish(envelope) {
+      navigator.serviceWorker.controller.postMessage({
+        type: 'sync-envelope',
+        payload: envelope,
+      });
+      return true;
+    },
+    destroy() {},
+  };
+}</code></pre>
+        <pre><code>// inside service worker
+self.addEventListener('message', (event) =&gt; {
+  if (event.data?.type === 'sync-envelope') {
+    self.clients.matchAll({ includeUncontrolled: true }).then((clients) =&gt; {
+      clients.forEach((client) =&gt; client.postMessage(event.data));
+    });
+  }
+});</code></pre>
+        <p>
+          To disable the built-ins, supply the <code>transports</code> array during creation. Any transport returning
+          <code>false</code> from <code>publish</code> is treated as a soft failure and the envelope will be queued for retry if
+          offline queueing is enabled.
+        </p>
+      </article>
+
+      <article id="queue">
+        <h2>Offline Queue &amp; Recovery</h2>
+        <p>
+          When a transport cannot deliver messages (offline mode, tab crash, BroadcastChannel failure), the offline queue stores
+          envelopes in memory. You can inspect and flush the queue manually if your UX requires explicit retry controls.
+        </p>
+        <pre><code>// Inspect queue size
+console.log('Queued envelopes', sync.getQueueSize());
+
+// Flush manually (e.g., behind a retry button)
+const flushed = sync.flushBroadcastQueue();
+console.log('Flushed', flushed, 'messages');</code></pre>
+        <ul>
+          <li><strong>Boundaries</strong>: default <code>maxOfflineQueue</code> is 100; oldest entries are discarded when the limit is reached.</li>
+          <li><strong>Reconnection</strong>: set <code>flushOnReconnect</code> to <code>true</code> to automatically flush once <code>window.online</code> fires.</li>
+          <li><strong>Dehydration</strong>: the queue lives in memory. If you need persistence across reloads, serialise
+            <code>sync.getDebugState().queueSize</code> and rebuild manually.</li>
+        </ul>
+        <p class="footnote">
+          In the playground timeline, events tagged <em>Queued</em> and <em>Flushed</em> show how envelopes move through the queue.
+        </p>
+      </article>
+
+      <article id="lifecycle">
+        <h2>Lifecycle Timeline</h2>
+        <p>
+          Hooks fire in the following order during a typical inbound message that triggers a snapshot refresh:
+        </p>
+        <ol>
+          <li><code>validateInbound(message, meta)</code></li>
+          <li><code>shouldProcessMessage(message, meta)</code></li>
+          <li><code>onRemoteEvent(message, meta)</code></li>
+          <li><code>beforeRefresh()</code> (if <code>refreshOnMessage</code> is true)</li>
+          <li><code>getState(done)</code> &rarr; <code>handleStateUpdate()</code></li>
+          <li><code>onStateChange({ snapshot, previous, diff, meta })</code></li>
+          <li><code>refreshUI(message)</code> (post-refresh visual hook)</li>
+          <li><code>afterRefresh(snapshot)</code></li>
+        </ol>
+        <p class="footnote">
+          Use the device monitor to confirm which tab fired each hook; the “Events” counter increments every time a lifecycle run completes.
+        </p>
+      </article>
+
+      <article id="frameworks">
+        <h2>Framework Recipes</h2>
+        <h3>React hook</h3>
+        <pre><code>import { useEffect, useRef } from 'react';
+
+function useCrossDeviceSync(userId, onSnapshot) {
+  const syncRef = useRef(null);
+
+  useEffect(() =&gt; {
+    if (!userId) return;
+
+    syncRef.current = CrossDeviceSync.create({
+      userId,
+      getState(done) {
+        fetch('/api/state').then((res) =&gt; res.json()).then(done);
+      },
+      onStateChange({ snapshot }) {
+        onSnapshot(snapshot);
+      },
+      ...CrossDeviceSync.presets.ajax(),
+    });
+
+    return () =&gt; {
+      syncRef.current?.destroy();
+      syncRef.current = null;
+    };
+  }, [userId, onSnapshot]);
+
+  return {
+    broadcast: (payload) =&gt; syncRef.current?.broadcast(payload),
+  };
+}</code></pre>
+
+        <h3>Vue composable</h3>
+        <pre><code>import { onMounted, onBeforeUnmount, ref } from 'vue';
+
+export function useCrossDeviceSync(userId) {
+  const state = ref(null);
+  let sync = null;
+
+  onMounted(() =&gt; {
+    sync = CrossDeviceSync.create({
+      userId,
+      getState(done) {
+        return fetch('/api/state').then((res) =&gt; res.json()).then(done);
+      },
+      onStateChange({ snapshot }) {
+        state.value = snapshot;
+      },
+    });
+  });
+
+  onBeforeUnmount(() =&gt; {
+    sync?.destroy();
+  });
+
+  return { state, broadcast: (payload) =&gt; sync?.broadcast(payload) };
+}</code></pre>
+
+        <h3>Angular service</h3>
+        <pre><code>import { Injectable, NgZone } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class CrossDeviceSyncService {
+  private state$ = new BehaviorSubject(null);
+  private sync: any = null;
+
+  constructor(private zone: NgZone) {}
+
+  connect(userId: string) {
+    if (!userId) {
+      return;
+    }
+
+    this.sync = CrossDeviceSync.create({
+      userId,
+      getState: (done) =&gt; {
+        fetch('/api/state')
+          .then((res) =&gt; res.json())
+          .then((snapshot) =&gt; this.zone.run(() =&gt; done(snapshot)));
+      },
+      onStateChange: ({ snapshot }) =&gt; {
+        this.zone.run(() =&gt; this.state$.next(snapshot));
+      },
+    });
+  }
+
+  broadcast(payload: any) {
+    this.sync?.broadcast(payload);
+  }
+
+  destroy() {
+    this.sync?.destroy();
+    this.sync = null;
+  }
+
+  selectState() {
+    return this.state$.asObservable();
+  }
+}</code></pre>
+
+        <h3>Svelte store</h3>
+        <pre><code>import { writable } from 'svelte/store';
+
+export function createCrossDeviceStore(userId) {
+  const state = writable(null);
+  let sync = null;
+
+  if (typeof window !== 'undefined' && userId) {
+    sync = CrossDeviceSync.create({
+      userId,
+      getState(done) {
+        fetch('/api/state').then((res) => res.json()).then(done);
+      },
+      onStateChange({ snapshot }) {
+        state.set(snapshot);
+      },
+    });
+  }
+
+  return {
+    subscribe: state.subscribe,
+    broadcast: (payload) => sync?.broadcast(payload),
+    destroy: () => sync?.destroy(),
+  };
+}</code></pre>
+
+        <h3>Node-based integration test (JSDOM)</h3>
+        <pre><code>const { JSDOM } = require('jsdom');
+const { create } = require('../utils/cross-device-sync');
+
+test('broadcast propagates between tabs', async () =&gt; {
+  const domA = new JSDOM('&lt;!doctype html&gt;&lt;html&gt;&lt;/html&gt;', { url: 'https://example.test' });
+  const domB = new JSDOM('&lt;!doctype html&gt;&lt;html&gt;&lt;/html&gt;', { url: 'https://example.test' });
+
+  const syncA = create({
+    userId: 1,
+    getState(done) { done({ from: 'A' }); },
+    window: domA.window,
+  });
+
+  const syncB = create({
+    userId: 1,
+    getState(done) { done({ from: 'B' }); },
+    window: domB.window,
+    onRemoteEvent(message) {
+      expect(message.payload.type).toBe('hello');
+    },
+  });
+
+  syncA.broadcast({ type: 'hello' });
+});</code></pre>
+      </article>
+
+      <article id="sandbox-guide">
+        <h2>Playground Guide</h2>
+        <ul>
+          <li><strong>Device monitor</strong>: open multiple tabs to watch “This Tab” vs. remote tabs update in real time. Event counts and last payload preview help with debugging.</li>
+          <li><strong>Timeline</strong>: outbound/queued/inbound entries show the transport used and the payload snippet. Click actions rapidly to observe debouncing and throttling.</li>
+          <li><strong>Simulated remote broadcast</strong>: triggers an envelope from a synthetic tab id to showcase inbound validation and UI refresh.</li>
+          <li><strong>Offline queue</strong>: toggle your network offline (DevTools &rarr; Throttling). Actions are queued and flushed automatically when you go back online.</li>
+        </ul>
+      </article>
+
+      <article id="faq">
+        <h2>FAQ &amp; Troubleshooting</h2>
+        <h3>Why do I see duplicate messages?</h3>
+        <p>
+          Ensure every tab shares the same <code>userId</code>. Messages from different user ids are ignored automatically. Also
+          verify that <code>validateInbound</code> filters out legacy message types during migrations.
+        </p>
+        <h3>How do I secure payload contents?</h3>
+        <p>
+          Encrypt or hash sensitive payloads before broadcasting. The library does not mutate the payload, so any payload-level security must happen in your hooks.
+        </p>
+        <h3>Can I persist the queue across reloads?</h3>
+        <p>
+          The built-in queue is in-memory only. If you need persistence, serialise <code>sync.getDebugState()</code> to storage on unload and rehydrate manually on startup.
+        </p>
+        <h3>What about message ordering?</h3>
+        <p>
+          BroadcastChannel preserves order per sender. If ordering is critical across transports, include a <code>sequence</code> or <code>timestamp</code> field in payloads and apply conflict resolution in <code>onStateChange</code>.
+        </p>
+        <h3>How do I monitor transport health?</h3>
+        <p>
+          Provide <code>onTransportError</code> to aggregate publishing errors (e.g., quota issues on localStorage). The playground timeline also tags queue/flush events for quick inspection.
+        </p>
+        <h3>What’s the best way to test in CI?</h3>
+        <p>
+          Spin up two JSDOM instances or two Puppeteer pages pointing to the same origin. Use BroadcastChannel if your environment supports it; otherwise, force the localStorage transport via <code>transports: [CrossDeviceSync.__LOCAL_STORAGE]</code>.
+        </p>
+        <h3>How can I throttle noisy broadcasts?</h3>
+        <p>
+          Supply <code>broadcastDebounce</code> or <code>broadcastThrottle</code>. You can also wrap <code>sync.broadcast</code> in a custom rate limiter if different payload types require different cadences.
+        </p>
+        <h3>Does CrossDeviceSync work in embedded webviews?</h3>
+        <p>
+          Yes, as long as either BroadcastChannel or localStorage events are available. Some in-app browsers sandbox storage events; in that case register a custom transport (e.g., postMessage bridge back to native).
+        </p>
+        <h3>Can I observe when other tabs come online?</h3>
+        <p>
+          Use the device monitor in the playground, or register a custom transport that broadcasts a “heartbeat” payload when <code>window.focus</code> fires. You can also poll <code>sync.getDebugState().transports</code> to inspect active transport types.
+        </p>
+        <h3>Is there a hard size limit for payloads?</h3>
+        <p>
+          BroadcastChannel handles large payloads gracefully, but localStorage may hit quota limits. For heavy diffs, consider sending a minimal delta and fetching the rest via <code>getState</code> after the broadcast.</p>
+      </article>
+    </main>
+  </body>
+</html>
+

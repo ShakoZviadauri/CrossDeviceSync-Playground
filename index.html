@@ -1,0 +1,1837 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>CrossDeviceSync AJAX Sandbox</title>
+        <style>
+      :root {
+        color-scheme: light;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --accent: #4058d6;
+        --accent-strong: #2532a4;
+        --accent-soft: rgba(64, 88, 214, 0.12);
+        --border: #d4daec;
+        --border-strong: #c1c9e4;
+        --surface: #eef1f8;
+        --card-bg: #ffffff;
+        --text: #17203c;
+        --text-muted: #6a7392;
+        --success: #2e7d32;
+        --warning: #f57c00;
+        --danger: #c62828;
+        --info: #0277bd;
+        --shadow-soft: 0 22px 55px rgba(24, 32, 72, 0.12);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+        * {
+            box-sizing: border-box;
+        }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .page-header {
+        background: linear-gradient(135deg, rgba(64, 88, 214, 0.95), rgba(25, 42, 117, 0.9));
+        color: #fff;
+        padding: 28px 32px;
+        box-shadow: 0 18px 45px rgba(21, 33, 92, 0.25);
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+      }
+
+      .page-header__inner {
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .branding {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .branding h1 {
+        margin: 0;
+        font-size: 1.85rem;
+        letter-spacing: 0.2px;
+      }
+
+      .branding p {
+        margin: 0;
+        max-width: 780px;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.28);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(16, 25, 80, 0.2);
+      }
+
+      .nav-link--active {
+        background: #fff;
+        color: var(--accent-strong);
+        box-shadow: 0 12px 28px rgba(11, 18, 62, 0.22);
+      }
+
+      .page-content {
+        max-width: 1240px;
+        margin: 0 auto 80px;
+        padding: 36px 32px 96px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 28px;
+      }
+
+      section {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+
+      .module {
+        background: var(--card-bg);
+        border-radius: 24px;
+        border: 1px solid var(--border);
+        padding: 28px 30px;
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        position: relative;
+        min-height: 0;
+      }
+
+      .module h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: var(--accent-strong);
+        letter-spacing: 0.2px;
+      }
+
+      .module--wide {
+        grid-column: 1 / -1;
+      }
+
+      .module--wide-sm {
+        grid-column: 1 / -1;
+      }
+
+      @media (min-width: 1100px) {
+        .module--wide-sm {
+          grid-column: span 2;
+        }
+      }
+
+      .module > p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            border-radius: 999px;
+        padding: 12px 22px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: #fff;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgba(38, 52, 126, 0.25);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+            box-shadow: none;
+        background: rgba(64, 88, 214, 0.4);
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stack-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stack-row > * {
+            flex: 1 1 140px;
+        }
+
+      .module--orders .orders-list,
+      .module--inventory .notifications-list {
+        margin: 0;
+      }
+
+      .module--feed .log-list {
+        max-height: 340px;
+        padding-right: 4px;
+      }
+
+      .module--metrics .meta-grid {
+        gap: 16px;
+      }
+
+      .monitor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      .device-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(20, 32, 73, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .device-card--local {
+        border-color: rgba(63, 81, 181, 0.55);
+        box-shadow: 0 4px 16px rgba(63, 81, 181, 0.18);
+      }
+
+      .device-card--flash {
+        animation: deviceFlash 0.6s ease;
+      }
+
+      .device-card__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .device-card__label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+      }
+
+      .device-card__tabid {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.78rem;
+        color: var(--accent-dark);
+      }
+
+      .device-card__stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 8px;
+        margin: 0;
+      }
+
+      .device-card__stats div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .device-card__stats dt {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+
+      .device-card__stats dd {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .device-card__timestamp {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      .timeline-wrapper {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 3px 14px rgba(24, 35, 72, 0.08);
+        overflow-x: auto;
+      }
+
+      .timeline-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 640px;
+      }
+
+      .timeline-table thead {
+        background: rgba(63, 81, 181, 0.08);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      .timeline-table th,
+      .timeline-table td {
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        font-size: 0.82rem;
+        vertical-align: top;
+      }
+
+      .timeline-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .timeline-entry--outbound td {
+        color: var(--accent-dark);
+      }
+
+      .timeline-entry--inbound td {
+        color: var(--success);
+      }
+
+      .timeline-entry--queue td {
+        color: var(--warning);
+      }
+
+      .timeline-entry--internal td {
+        color: var(--text-muted);
+      }
+
+      .timeline-direction {
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      .timeline-payload {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.75rem;
+        background: rgba(63, 81, 181, 0.08);
+        padding: 2px 6px;
+        border-radius: 8px;
+        display: inline-flex;
+        max-width: 320px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sync-flash {
+        animation: syncFlash 0.45s ease;
+      }
+
+        .orders-list,
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .orders-item,
+        .notification-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #fff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        }
+
+        .orders-item header {
+            background: none;
+            color: inherit;
+            padding: 0;
+            box-shadow: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+
+        .orders-item header h3 {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge--processing {
+            background: rgba(255, 193, 7, 0.18);
+            color: #f57c00;
+        }
+
+        .badge--fulfilled {
+            background: rgba(76, 175, 80, 0.18);
+            color: var(--success);
+        }
+
+        .badge--cancelled {
+            background: rgba(229, 57, 53, 0.18);
+            color: var(--danger);
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .inventory-card {
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(63, 81, 181, 0.12), rgba(63, 81, 181, 0));
+        }
+
+        .inventory-card span {
+            display: block;
+        }
+
+        .inventory-card .inventory-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .inventory-card .inventory-count {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+        }
+
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #fff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .log-entry header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: none;
+            padding: 0;
+            box-shadow: none;
+            margin-bottom: 8px;
+        }
+
+        .log-entry header h3 {
+            margin: 0;
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .log-entry header time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .log-entry pre {
+            margin: 0;
+            font-size: 0.78rem;
+            background: rgba(238, 242, 255, 0.7);
+            border-radius: 10px;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        .log-entry.log-entry--error {
+            border-color: rgba(198, 40, 40, 0.4);
+            background: rgba(198, 40, 40, 0.05);
+        }
+
+        .log-entry.log-entry--success {
+            border-color: rgba(46, 125, 50, 0.4);
+            background: rgba(46, 125, 50, 0.05);
+        }
+
+        .meta-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+
+        .meta-card {
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 12px;
+            background: #fff;
+        }
+
+        .meta-card span {
+            display: block;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-dark);
+            word-break: break-word;
+        }
+
+        .callout {
+            border-radius: 12px;
+            border: 1px dashed var(--accent);
+            padding: 12px 14px;
+            background: rgba(63, 81, 181, 0.08);
+            font-size: 0.9rem;
+            color: var(--accent-dark);
+        }
+
+        .empty {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(216, 220, 230, 0.6);
+            background: rgba(246, 248, 255, 0.4);
+        }
+
+        @media (max-width: 720px) {
+            header {
+            padding: 20px;
+            }
+
+            main {
+            padding: 18px;
+            }
+        }
+
+      @keyframes deviceFlash {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.02);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes syncFlash {
+        0% {
+          box-shadow: 0 0 0 rgba(63, 81, 181, 0);
+          background-color: inherit;
+        }
+        40% {
+          box-shadow: 0 0 0 8px rgba(63, 81, 181, 0.15);
+          background-color: rgba(63, 81, 181, 0.08);
+        }
+        100% {
+          box-shadow: 0 0 0 rgba(63, 81, 181, 0);
+          background-color: inherit;
+        }
+      }
+        </style>
+    </head>
+    <body>
+        <header class="page-header">
+            <div class="page-header__inner">
+                <div class="branding">
+                    <h1>CrossDeviceSync Playground</h1>
+                    <p>
+                        Experiment with AJAX-style flows, observe transport activity in real time, and preview how CrossDeviceSync keeps state aligned across multiple tabs and devices.
+                    </p>
+                </div>
+                <nav class="nav-links">
+                    <a href="./index.html" class="nav-link nav-link--active">Interactive Playground</a>
+                    <a href="./docs.html" class="nav-link">Documentation &amp; Examples</a>
+                </nav>
+            </div>
+        </header>
+        <main class="page-content">
+        <section class="module module--actions module--wide-sm">
+            <h2>Mock AJAX Actions</h2>
+            <div class="panel stack" id="ajax-actions">
+            <form id="create-order-form" class="stack">
+                <div class="stack-row">
+                <label>
+                    Customer Name
+                    <input id="customer-name" name="customerName" type="text" placeholder="e.g. John Doe" required />
+                </label>
+                <label>
+                    Order Total ₾
+                    <input id="order-total" name="orderTotal" type="number" min="1" step="0.01" placeholder="125.50" required />
+                </label>
+                </div>
+                <div class="stack-row">
+                <label>
+                    Priority
+                    <select id="order-priority" name="priority">
+                    <option value="standard">Standard</option>
+                    <option value="fast">Fast</option>
+                    <option value="vip">VIP</option>
+                    </select>
+                </label>
+                <label>
+                    Items
+                    <input id="order-items" name="items" type="number" min="1" max="10" step="1" value="3" required />
+                </label>
+                </div>
+                <button type="submit" data-loading-text="Creating order…">Create Order & Broadcast</button>
+            </form>
+
+            <div class="stack-row">
+                <button id="fulfill-order-btn" data-loading-text="Updating status…">Mark Oldest Processing Order Fulfilled</button>
+                <button id="cancel-order-btn" data-loading-text="Cancelling order…">Cancel Latest Order</button>
+            </div>
+
+            <div class="stack-row">
+                <button id="restock-btn" data-loading-text="Restocking…">Restock Inventory (Widgets)</button>
+                <button id="simulate-remote-btn">Simulate Remote Device Broadcast</button>
+            </div>
+            </div>
+            <div class="callout">
+            Tip: keep this tab open and duplicate it. Perform actions here and observe the duplicate tab refresh automatically via
+            BroadcastChannel/localStorage fallbacks. The simulated remote device button triggers an envelope as if it came from
+            another tab.
+            </div>
+        </section>
+
+        <section class="module module--orders">
+            <h2>Orders</h2>
+            <ul class="orders-list" id="orders-list">
+            <li class="empty">Loading orders…</li>
+            </ul>
+        </section>
+
+        <section class="module module--inventory">
+            <h2>Inventory & Notifications</h2>
+            <div class="stack">
+            <div class="inventory-grid" id="inventory-grid"></div>
+            <h3 style="margin: 4px 0 0; font-size: 1rem; color: var(--text-muted)">Latest Notifications</h3>
+            <ul class="notifications-list" id="notifications-list">
+                <li class="empty">No notifications yet.</li>
+            </ul>
+            </div>
+        </section>
+
+        <section class="module module--feed">
+            <h2>Event Stream</h2>
+            <ul class="log-list" id="event-log">
+            <li class="log-entry">
+                <header>
+                <h3>Startup</h3>
+                <time>–</time>
+                </header>
+                <p style="margin: 0; font-size: 0.85rem">
+                Waiting for CrossDeviceSync to fetch the first snapshot…
+                </p>
+            </li>
+            </ul>
+        </section>
+
+        <section class="module module--metrics">
+            <h2>Sync Diagnostics</h2>
+            <div class="meta-grid">
+            <div class="meta-card">
+                <span class="meta-label">User ID</span>
+                <span class="meta-value" id="meta-user-id">—</span>
+            </div>
+            <div class="meta-card">
+                <span class="meta-label">Active Transports</span>
+                <span class="meta-value" id="meta-transports">—</span>
+            </div>
+            <div class="meta-card">
+                <span class="meta-label">Queue Size</span>
+                <span class="meta-value" id="meta-queue-size">0</span>
+            </div>
+            <div class="meta-card">
+                <span class="meta-label">Last Refresh</span>
+                <span class="meta-value" id="meta-last-refresh">—</span>
+            </div>
+            <div class="meta-card">
+                <span class="meta-label">Last Debug Event</span>
+                <span class="meta-value" id="meta-last-debug">—</span>
+            </div>
+            </div>
+        </section>
+
+        <section class="module module--wide module--devices">
+            <h2>Device Monitor</h2>
+            <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">
+                Duplicate this tab or open the page on another device. Every tab that sends or receives sync messages appears here with live diagnostics.
+            </p>
+            <div class="monitor-grid" id="device-monitor">
+                <div class="empty">Waiting for sync activity…</div>
+            </div>
+        </section>
+
+        <section class="module module--wide module--timeline">
+            <h2>Sync Timeline</h2>
+            <p style="margin:0 0 10px;font-size:0.82rem;color:var(--text-muted);">
+                Real-time log of broadcasts, queued messages, and inbound updates with payload previews.
+            </p>
+            <div class="timeline-wrapper" id="timeline-wrapper">
+                <table class="timeline-table">
+                    <thead>
+                        <tr>
+                            <th style="width:120px;">Time</th>
+                            <th style="width:110px;">Direction</th>
+                            <th>Tab / Device</th>
+                            <th style="width:140px;">Transport</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timeline-body">
+                        <tr class="timeline-empty">
+                            <td colspan="5" style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:14px;">
+                                No sync events yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </main>
+
+        <script src="utils/cross-device-sync.js"></script>
+        <script>
+        (function () {
+            "use strict";
+
+            if (typeof CrossDeviceSync === "undefined") {
+            alert("CrossDeviceSync library failed to load.");
+            return;
+            }
+
+            var eventLogEl = document.getElementById("event-log");
+            var ordersListEl = document.getElementById("orders-list");
+            var notificationsListEl = document.getElementById("notifications-list");
+            var inventoryGridEl = document.getElementById("inventory-grid");
+            var queueSizeEl = document.getElementById("meta-queue-size");
+            var transportsEl = document.getElementById("meta-transports");
+            var lastRefreshEl = document.getElementById("meta-last-refresh");
+            var lastDebugEl = document.getElementById("meta-last-debug");
+            var userIdEl = document.getElementById("meta-user-id");
+            var deviceMonitorEl = document.getElementById("device-monitor");
+            var timelineWrapperEl = document.getElementById("timeline-wrapper");
+            var timelineBodyEl = document.getElementById("timeline-body");
+
+            var createOrderForm = document.getElementById("create-order-form");
+            var fulfillOrderBtn = document.getElementById("fulfill-order-btn");
+            var cancelOrderBtn = document.getElementById("cancel-order-btn");
+            var restockBtn = document.getElementById("restock-btn");
+            var simulateRemoteBtn = document.getElementById("simulate-remote-btn");
+
+            var deviceState = {};
+            var deviceFlashTimers = {};
+            var timelineEntries = [];
+            var timelineFlashTimer = null;
+            var TIMELINE_LIMIT = 40;
+            var localTabId = null;
+
+        function formatDate(date) {
+          if (!date) {
+            return "—";
+          }
+
+          var d;
+
+          if (date instanceof Date) {
+            d = date;
+          } else if (typeof date === "number" || typeof date === "string") {
+            d = new Date(date);
+          } else {
+            return "—";
+          }
+
+          if (isNaN(d.getTime())) {
+            return "—";
+          }
+
+          return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+
+        function escapeHtml(value) {
+          if (value === null || value === undefined) {
+            return "";
+          }
+          return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function formatPayloadPreview(payload) {
+          if (payload === null || payload === undefined) {
+            return "—";
+          }
+          if (typeof payload === "string") {
+            return payload.length > 70 ? payload.slice(0, 67) + "…" : payload;
+          }
+          try {
+            var json = JSON.stringify(payload);
+            return json.length > 70 ? json.slice(0, 67) + "…" : json;
+          } catch (err) {
+            return "[payload]";
+          }
+        }
+
+        function getTabLabel(tabId) {
+          if (!tabId) {
+            return "Unknown";
+          }
+          if (localTabId && tabId === localTabId) {
+            return "This Tab";
+          }
+          return tabId;
+        }
+
+        function selectDeviceCard(tabId) {
+          if (!deviceMonitorEl) {
+            return null;
+          }
+          var selectorId = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(tabId) : tabId.replace(/"/g, '\\"');
+          return deviceMonitorEl.querySelector('[data-tab-id="' + selectorId + '"]');
+        }
+
+        function touchDevice(tabId, updates) {
+          if (!tabId) {
+            tabId = "unknown";
+          }
+          if (tabId === "local" && localTabId) {
+            tabId = localTabId;
+          }
+          updates = updates || {};
+
+          var isLocal = !!localTabId && tabId === localTabId;
+
+          var device = deviceState[tabId];
+          if (!device && tabId === localTabId && deviceState.local) {
+            device = deviceState.local;
+            delete deviceState.local;
+          }
+          if (!device) {
+            var defaultRole = isLocal ? "This Tab" : "Remote Tab";
+            device = {
+              tabId: tabId,
+              role: defaultRole,
+              events: 0,
+              snapshotVersion: 0,
+              lastEvent: "Initialised",
+              lastTransport: "—",
+              lastPayload: null,
+              updatedAt: Date.now(),
+            };
+          }
+
+          if (updates.role) {
+            device.role = updates.role;
+          } else if (!device.role) {
+            device.role = isLocal ? "This Tab" : "Remote Tab";
+          }
+
+          if (updates.incrementEvents !== false) {
+            device.events += 1;
+          }
+
+          if (updates.event) {
+            device.lastEvent = updates.event;
+          }
+
+          if (updates.transport !== undefined) {
+            device.lastTransport = updates.transport || "—";
+          }
+
+          if (updates.payload !== undefined) {
+            device.lastPayload = updates.payload;
+          }
+
+          if (updates.snapshot === true) {
+            device.snapshotVersion = (device.snapshotVersion || 0) + 1;
+          }
+
+          device.updatedAt = Date.now();
+          device.flash = true;
+          deviceState[tabId] = device;
+          renderDeviceMonitor();
+        }
+
+        function renderDeviceMonitor() {
+          if (!deviceMonitorEl) {
+            return;
+          }
+
+          var tabIds = Object.keys(deviceState);
+
+          if (!tabIds.length) {
+            deviceMonitorEl.innerHTML = '<div class="empty">Waiting for sync activity…</div>';
+            return;
+          }
+
+          tabIds.sort(function (a, b) {
+            return deviceState[b].updatedAt - deviceState[a].updatedAt;
+          });
+
+          var cardsHtml = tabIds
+            .map(function (tabId) {
+              var device = deviceState[tabId];
+              var classes = ["device-card"];
+              if (localTabId && tabId === localTabId) {
+                classes.push("device-card--local");
+              }
+
+              var payloadPreview = formatPayloadPreview(device.lastPayload);
+
+              return (
+                '<article class="' +
+                classes.join(" ") +
+                '" data-tab-id="' +
+                escapeHtml(tabId) +
+                '">' +
+                '<div class="device-card__header">' +
+                '<div>' +
+                '<div class="device-card__label">' +
+                escapeHtml(device.role || getTabLabel(tabId)) +
+                "</div>" +
+                '<div class="device-card__tabid">' +
+                escapeHtml(tabId) +
+                "</div>" +
+                "</div>" +
+                '<div class="device-card__timestamp">' +
+                formatDate(device.updatedAt) +
+                "</div>" +
+                "</div>" +
+                '<dl class="device-card__stats">' +
+                "<div><dt>Events</dt><dd>" +
+                device.events +
+                "</dd></div>" +
+                "<div><dt>Last Event</dt><dd>" +
+                escapeHtml(device.lastEvent || "—") +
+                "</dd></div>" +
+                "<div><dt>Transport</dt><dd>" +
+                escapeHtml(device.lastTransport || "—") +
+                "</dd></div>" +
+                "<div><dt>Snapshot</dt><dd>" +
+                (device.snapshotVersion || 0) +
+                "</dd></div>" +
+                "<div><dt>Payload</dt><dd>" +
+                (payloadPreview === "—"
+                  ? "—"
+                  : '<span class="timeline-payload">' + escapeHtml(payloadPreview) + "</span>") +
+                "</dd></div>" +
+                "</dl>" +
+                "</article>"
+              );
+            })
+            .join("");
+
+          deviceMonitorEl.innerHTML = cardsHtml;
+
+          tabIds.forEach(function (tabId) {
+            var device = deviceState[tabId];
+            if (device && device.flash) {
+              var cardEl = selectDeviceCard(tabId);
+              if (cardEl) {
+                cardEl.classList.add("device-card--flash");
+                if (deviceFlashTimers[tabId]) {
+                  clearTimeout(deviceFlashTimers[tabId]);
+                }
+                deviceFlashTimers[tabId] = setTimeout(function () {
+                  cardEl.classList.remove("device-card--flash");
+                }, 450);
+              }
+              device.flash = false;
+            }
+          });
+        }
+
+        function flashTimeline() {
+          if (!timelineWrapperEl) {
+            return;
+          }
+          timelineWrapperEl.classList.add("sync-flash");
+          if (timelineFlashTimer) {
+            clearTimeout(timelineFlashTimer);
+          }
+          timelineFlashTimer = setTimeout(function () {
+            timelineWrapperEl.classList.remove("sync-flash");
+          }, 450);
+        }
+
+        function renderTimeline() {
+          if (!timelineBodyEl) {
+            return;
+          }
+
+          if (!timelineEntries.length) {
+            timelineBodyEl.innerHTML =
+              '<tr class="timeline-empty"><td colspan="5" style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:14px;">No sync events yet.</td></tr>';
+            return;
+          }
+
+          var rowsHtml = timelineEntries
+            .map(function (entry) {
+              var directionClass = "timeline-entry--" + (entry.type || "internal");
+              var tabLabel = entry.tabLabel || getTabLabel(entry.tabId);
+              var payloadPreview = formatPayloadPreview(entry.payload);
+              var detailParts = [];
+              if (entry.note) {
+                detailParts.push(escapeHtml(entry.note));
+              }
+              if (payloadPreview !== "—") {
+                detailParts.push('<span class="timeline-payload">' + escapeHtml(payloadPreview) + "</span>");
+              }
+              var detailsHtml = detailParts.length ? detailParts.join("<br />") : "—";
+
+              return (
+                '<tr class="timeline-entry ' +
+                directionClass +
+                '">' +
+                "<td>" +
+                formatDate(entry.timestamp) +
+                "</td>" +
+                '<td><span class="timeline-direction">' +
+                escapeHtml(entry.directionLabel || "Event") +
+                "</span></td>" +
+                "<td>" +
+                escapeHtml(tabLabel) +
+                "</td>" +
+                "<td>" +
+                escapeHtml(entry.transport || "—") +
+                "</td>" +
+                "<td>" +
+                detailsHtml +
+                "</td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+
+          timelineBodyEl.innerHTML = rowsHtml;
+        }
+
+        function addTimelineEntry(entry) {
+          entry = entry || {};
+          entry.timestamp = entry.timestamp || Date.now();
+
+          var type = entry.type || entry.direction || "internal";
+          entry.type = type;
+
+          if (!entry.directionLabel) {
+            var directionMap = {
+              outbound: "Outbound",
+              inbound: "Inbound",
+              queue: "Queued",
+              internal: "Internal",
+              flush: "Flushed",
+            };
+            entry.directionLabel = directionMap[type] || "Event";
+          }
+
+          timelineEntries.unshift(entry);
+          if (timelineEntries.length > TIMELINE_LIMIT) {
+            timelineEntries.length = TIMELINE_LIMIT;
+          }
+
+          renderTimeline();
+          flashTimeline();
+        }
+
+        function handleDebugEvent(eventName, detail) {
+          detail = detail || {};
+
+          if (eventName === "broadcast:attempted") {
+            var envelope = detail.envelope || {};
+            var tabId = envelope.tabId || localTabId || "unknown";
+            var queuedOnly = detail.queued && detail.success === false;
+            addTimelineEntry({
+              type: queuedOnly ? "queue" : "outbound",
+              tabId: tabId,
+              tabLabel: getTabLabel(tabId),
+              transport: detail.success ? "Active transports" : "—",
+              payload: detail.payload,
+              note: queuedOnly ? "Queued (offline)" : detail.success ? "Broadcast delivered to transports" : "Broadcast attempted",
+            });
+            touchDevice(tabId, {
+              event: queuedOnly ? "Broadcast queued" : detail.success ? "Broadcast delivered" : "Broadcast attempted",
+              payload: detail.payload,
+              transport: detail.success ? "Active transports" : "—",
+            });
+            return;
+          }
+
+          if (eventName === "message:incoming") {
+            var message = detail.message || {};
+            var remoteTabId = message.tabId || "unknown";
+            var transport = detail.meta && detail.meta.transport ? detail.meta.transport : "—";
+            addTimelineEntry({
+              type: "inbound",
+              tabId: remoteTabId,
+              tabLabel: getTabLabel(remoteTabId),
+              transport: transport,
+              payload: message.payload,
+              note: message.type ? "Type: " + message.type : "Inbound message",
+            });
+            touchDevice(remoteTabId, {
+              event: "Inbound message",
+              payload: message.payload,
+              transport: transport,
+            });
+            if (!localTabId || remoteTabId !== localTabId) {
+              touchDevice(localTabId || "local", {
+                event: "Remote update received",
+                transport: transport,
+                incrementEvents: false,
+              });
+            }
+            return;
+          }
+
+          if (eventName === "queue:enqueued") {
+            addTimelineEntry({
+              type: "queue",
+              tabId: localTabId || "local",
+              tabLabel: getTabLabel(localTabId || "local"),
+              transport: "—",
+              note: "Message queued (size: " + (detail.size != null ? detail.size : "?") + ")",
+            });
+            touchDevice(localTabId || "local", {
+              event: "Message queued",
+              transport: "—",
+              incrementEvents: false,
+            });
+            return;
+          }
+
+          if (eventName === "queue:flushed") {
+            addTimelineEntry({
+              type: "outbound",
+              tabId: localTabId || "local",
+              tabLabel: getTabLabel(localTabId || "local"),
+              transport: "—",
+              note: "Flushed " + (detail.flushed != null ? detail.flushed : 0) + " queued (remaining: " + (detail.remaining != null ? detail.remaining : 0) + ")",
+            });
+            touchDevice(localTabId || "local", {
+              event: "Queue flushed",
+              transport: "—",
+              incrementEvents: false,
+            });
+            return;
+          }
+
+          if (eventName === "queue:flush-aborted" || eventName === "queue:flush-blocked-offline") {
+            addTimelineEntry({
+              type: "queue",
+              tabId: localTabId || "local",
+              tabLabel: getTabLabel(localTabId || "local"),
+              transport: "—",
+              note: eventName === "queue:flush-aborted" ? "Queue flush aborted (remaining: " + (detail.remaining != null ? detail.remaining : 0) + ")" : "Flush blocked while offline",
+            });
+            touchDevice(localTabId || "local", {
+              event: "Queue pending",
+              transport: "—",
+              incrementEvents: false,
+            });
+            return;
+          }
+
+          if (eventName === "transport:activated") {
+            touchDevice(localTabId || "local", {
+              event: "Transport activated (" + (detail.type || "custom") + ")",
+              transport: detail.type || "custom",
+              incrementEvents: false,
+            });
+          }
+        }
+
+            function clone(value) {
+            return JSON.parse(JSON.stringify(value));
+            }
+
+        renderDeviceMonitor();
+        renderTimeline();
+
+        var MockServer = (function () {
+            var orderId = 1025;
+            var notificationId = 6001;
+            var state = {
+                orders: [
+                {
+                    id: orderId++,
+                    customer: "John Doe",
+                    total: 185.2,
+                    priority: "fast",
+                    status: "fulfilled",
+                    items: 4,
+                    createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
+                    updatedAt: new Date(Date.now() - 1000 * 60 * 2).toISOString(),
+                },
+                {
+                    id: orderId++,
+                    customer: "Jane Doe (Wife)",
+                    total: 92.75,
+                    priority: "standard",
+                    status: "processing",
+                    items: 2,
+                    createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+                    updatedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+                },
+                ],
+                inventory: {
+                widgets: 45,
+                gadgets: 32,
+                sprockets: 18,
+                connectors: 66,
+                },
+                notifications: [
+                {
+                    id: notificationId++,
+                    type: "info",
+                    message: "Demo environment initialised.",
+                    timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+                },
+                ],
+                lastSync: new Date().toISOString(),
+            };
+
+            function wait(min, max) {
+                var duration = Math.floor(Math.random() * (max - min + 1)) + min;
+                return new Promise(function (resolve) {
+                setTimeout(resolve, duration);
+                });
+            }
+
+            function snapshot() {
+                state.lastSync = new Date().toISOString();
+                return {
+                orders: clone(state.orders),
+                inventory: clone(state.inventory),
+                notifications: clone(state.notifications.slice(0, 6)),
+                lastSync: state.lastSync,
+                };
+            }
+
+            function pushNotification(type, message, meta) {
+                state.notifications.unshift({
+                id: notificationId++,
+                type: type,
+                message: message,
+                meta: meta || null,
+                timestamp: new Date().toISOString(),
+                });
+                state.notifications = state.notifications.slice(0, 20);
+            }
+
+            return {
+                fetchState: function () {
+                return wait(280, 620).then(function () {
+                    return snapshot();
+                });
+                },
+                createOrder: function (payload) {
+                return wait(320, 720).then(function () {
+                    var order = {
+                    id: orderId++,
+                    customer: payload.customerName,
+                    total: payload.orderTotal,
+                    priority: payload.priority,
+                    status: "processing",
+                    items: payload.items,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    };
+
+                    state.orders.unshift(order);
+                    state.inventory.widgets = Math.max(0, state.inventory.widgets - payload.items);
+                    pushNotification("success", "Order #" + order.id + " created for " + order.customer);
+
+                    return {
+                    order: clone(order),
+                    snapshot: snapshot(),
+                    };
+                });
+                },
+                fulfillOldestProcessing: function () {
+                return wait(280, 640).then(function () {
+                    var target = state.orders
+                    .slice()
+                    .reverse()
+                    .find(function (o) {
+                        return o.status === "processing";
+                    });
+
+                    if (!target) {
+                    var error = new Error("No processing orders to fulfil.");
+                    error.code = "EMPTY";
+                    throw error;
+                    }
+
+                    target.status = "fulfilled";
+                    target.updatedAt = new Date().toISOString();
+                    state.inventory.gadgets = state.inventory.gadgets + Math.floor(Math.random() * 5 + 1);
+                    pushNotification("success", "Order #" + target.id + " fulfilled.");
+
+                    return {
+                    order: clone(target),
+                    snapshot: snapshot(),
+                    };
+                });
+                },
+                cancelLatestOrder: function () {
+                return wait(240, 540).then(function () {
+                    var latest = state.orders[0];
+                    if (!latest) {
+                    var err = new Error("There are no orders to cancel.");
+                    err.code = "EMPTY";
+                    throw err;
+                    }
+
+                    if (latest.status === "cancelled") {
+                    var already = new Error("Latest order already cancelled.");
+                    already.code = "ALREADY";
+                    throw already;
+                    }
+
+                    latest.status = "cancelled";
+                    latest.updatedAt = new Date().toISOString();
+                    state.inventory.widgets = state.inventory.widgets + latest.items;
+                    pushNotification("warning", "Order #" + latest.id + " cancelled and inventory restored.");
+
+                    return {
+                    order: clone(latest),
+                    snapshot: snapshot(),
+                    };
+                });
+                },
+                restockWidgets: function () {
+                return wait(260, 520).then(function () {
+                    var addition = Math.floor(Math.random() * 12) + 8;
+                    state.inventory.widgets += addition;
+                    pushNotification("info", "Widgets restocked +" + addition + ".");
+
+                    return {
+                    amount: addition,
+                    snapshot: snapshot(),
+                    };
+                });
+                },
+                simulateRemoteBroadcast: function () {
+                var envelope = {
+                    type: "ajax-state-change",
+                    user_id: DEMO_USER_ID,
+                    tabId: "remote-" + Math.random().toString(16).slice(2, 8),
+                    timestamp: Date.now(),
+                    payload: {
+                    action: "inventory-adjusted",
+                    delta: Math.floor(Math.random() * 6) + 2,
+                    },
+                };
+
+                return wait(180, 320).then(function () {
+                    state.inventory.connectors += envelope.payload.delta;
+                    pushNotification("info", "Remote restock +" + envelope.payload.delta + " connectors (simulated).");
+                    var storageKey = syncInstance.getDebugState().transports.indexOf("broadcast-channel") !== -1
+                    ? null
+                    : DEMO_STORAGE_KEY;
+
+                    if (typeof BroadcastChannel !== "undefined") {
+                    try {
+                        var channel = new BroadcastChannel(DEMO_CHANNEL);
+                        channel.postMessage(envelope);
+                        channel.close();
+                    } catch (err) {
+                        console.warn("Failed to post to BroadcastChannel", err);
+                    }
+                    }
+
+                    if (storageKey) {
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify(envelope));
+                        setTimeout(function () {
+                        localStorage.removeItem(storageKey);
+                        }, 60);
+                    } catch (err2) {
+                        console.warn("Failed to post to localStorage transport fallback", err2);
+                    }
+                    }
+
+                    return {
+                    envelope: envelope,
+                    snapshot: snapshot(),
+                    };
+                });
+                },
+            };
+            })();
+
+            function createLogEntry(kind, title, payload) {
+            var entry = document.createElement("li");
+            entry.className = "log-entry log-entry--" + (kind === "error" ? "error" : kind === "success" ? "success" : "info");
+
+            var header = document.createElement("header");
+            var heading = document.createElement("h3");
+            heading.textContent = title;
+            header.appendChild(heading);
+
+            var timeEl = document.createElement("time");
+            timeEl.textContent = formatDate(new Date());
+            header.appendChild(timeEl);
+
+            entry.appendChild(header);
+
+            if (payload !== undefined && payload !== null) {
+                var pre = document.createElement("pre");
+                try {
+                pre.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+                } catch (err) {
+                pre.textContent = String(payload);
+                }
+                entry.appendChild(pre);
+            }
+
+            eventLogEl.insertBefore(entry, eventLogEl.firstChild);
+
+            while (eventLogEl.children.length > 40) {
+                eventLogEl.removeChild(eventLogEl.lastChild);
+            }
+            }
+
+            function renderOrders(orders) {
+            ordersListEl.innerHTML = "";
+
+            if (!orders || !orders.length) {
+                var empty = document.createElement("li");
+                empty.className = "empty";
+                empty.textContent = "No orders yet.";
+                ordersListEl.appendChild(empty);
+                return;
+            }
+
+            orders.forEach(function (order) {
+                var item = document.createElement("li");
+                item.className = "orders-item";
+
+                var header = document.createElement("header");
+                var title = document.createElement("h3");
+                title.textContent = "Order #" + order.id;
+                header.appendChild(title);
+
+                var badge = document.createElement("span");
+                badge.className = "badge badge--" + order.status;
+                badge.textContent = order.status;
+                header.appendChild(badge);
+
+                item.appendChild(header);
+
+                var details = document.createElement("p");
+                details.style.margin = "0 0 6px";
+                details.style.fontSize = "0.9rem";
+                details.textContent =
+                order.customer + " • " + order.items + " items • ₾" + order.total.toFixed(2) + " • priority " + order.priority;
+                item.appendChild(details);
+
+                var timestamps = document.createElement("p");
+                timestamps.style.margin = "0";
+                timestamps.style.fontSize = "0.78rem";
+                timestamps.style.color = "var(--text-muted)";
+                timestamps.textContent = "Created " + formatDate(order.createdAt) + " • Updated " + formatDate(order.updatedAt);
+                item.appendChild(timestamps);
+
+                ordersListEl.appendChild(item);
+            });
+            }
+
+            function renderInventory(inventory) {
+            inventoryGridEl.innerHTML = "";
+            Object.keys(inventory).forEach(function (key) {
+                var card = document.createElement("div");
+                card.className = "inventory-card";
+
+                var name = document.createElement("span");
+                name.className = "inventory-name";
+                name.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+                card.appendChild(name);
+
+                var count = document.createElement("span");
+                count.className = "inventory-count";
+                count.textContent = inventory[key];
+                card.appendChild(count);
+
+                inventoryGridEl.appendChild(card);
+            });
+            }
+
+            function renderNotifications(notifications) {
+            notificationsListEl.innerHTML = "";
+
+            if (!notifications || !notifications.length) {
+                var empty = document.createElement("li");
+                empty.className = "empty";
+                empty.textContent = "No notifications yet.";
+                notificationsListEl.appendChild(empty);
+                return;
+            }
+
+            notifications.slice(0, 5).forEach(function (note) {
+                var item = document.createElement("li");
+                item.className = "notification-item";
+
+                var title = document.createElement("strong");
+                title.style.display = "block";
+                title.style.fontSize = "0.88rem";
+                title.textContent = "[" + note.type.toUpperCase() + "] " + note.message;
+                item.appendChild(title);
+
+                var meta = document.createElement("span");
+                meta.style.fontSize = "0.74rem";
+                meta.style.color = "var(--text-muted)";
+                meta.textContent = formatDate(note.timestamp);
+                item.appendChild(meta);
+
+                notificationsListEl.appendChild(item);
+            });
+            }
+
+            function updateMetaPanel(snapshot) {
+            queueSizeEl.textContent = String(syncInstance.getQueueSize());
+
+            var transports = syncInstance.getDebugState().transports;
+            transportsEl.textContent = transports.length ? transports.join(", ") : "queued only";
+
+            lastRefreshEl.textContent = snapshot ? formatDate(snapshot.lastSync || new Date()) : "—";
+
+            var debugState = syncInstance.getDebugState();
+            if (debugState.lastDebugEvent) {
+                lastDebugEl.textContent = debugState.lastDebugEvent.event + " @ " + formatDate(debugState.lastDebugEvent.timestamp);
+            } else {
+                lastDebugEl.textContent = "—";
+            }
+            }
+
+            function renderSnapshot(snapshot, meta) {
+            if (!snapshot) {
+                return;
+            }
+
+            renderOrders(snapshot.orders);
+            renderInventory(snapshot.inventory);
+            renderNotifications(snapshot.notifications);
+            updateMetaPanel(snapshot);
+
+            touchDevice(localTabId || "local", {
+                event: meta && meta.reason ? meta.reason : "Snapshot updated",
+                payload: meta && meta.reason ? meta.reason : null,
+                transport: meta && meta.transport ? meta.transport : "—",
+                snapshot: true,
+                incrementEvents: !(meta && meta.reason === "Initial load"),
+            });
+
+            if (meta && meta.reason && meta.reason !== "Initial load") {
+                addTimelineEntry({
+                type: "internal",
+                tabId: localTabId || "local",
+                tabLabel: getTabLabel(localTabId || "local"),
+                transport: "—",
+                note: "Snapshot updated (" + meta.reason + ")",
+                });
+            }
+
+            if (meta && meta.reason) {
+                createLogEntry("success", meta.reason, snapshot);
+            }
+            }
+
+            function setBusy(elementOrList, busy) {
+            var elements = Array.isArray(elementOrList) ? elementOrList : [elementOrList];
+            elements.forEach(function (el) {
+                if (!el) {
+                return;
+                }
+
+                if (busy) {
+                el.dataset.originalText = el.dataset.originalText || el.textContent;
+                el.textContent = el.dataset.loadingText || el.dataset.originalText || "Working…";
+                el.disabled = true;
+                } else {
+                if (el.dataset.originalText) {
+                    el.textContent = el.dataset.originalText;
+                }
+                el.disabled = false;
+                }
+            });
+            }
+
+            var DEMO_USER_ID = "demo-merchant-42";
+            var DEMO_CHANNEL = "cross-device-sync";
+            var DEMO_STORAGE_KEY = "cross-device-sync";
+
+            var config = Object.assign({}, CrossDeviceSync.presets.ajax({ pollInterval: 7000 }), {
+            userId: DEMO_USER_ID,
+            debug: true,
+            debugLogger: function (event, detail) {
+                lastDebugEl.textContent = event + " @ " + formatDate(new Date());
+                createLogEntry("info", "[debug] " + event, detail || {});
+                handleDebugEvent(event, detail || {});
+            },
+            getState: function (done) {
+                MockServer.fetchState()
+                .then(function (snapshot) {
+                    createLogEntry("info", "GET /sync/state", snapshot);
+                    done(snapshot);
+                })
+                .catch(function (err) {
+                    createLogEntry("error", "GET /sync/state failed", err.message || err);
+                    done(null);
+                });
+            },
+            refreshUI: function (message) {
+                if (message && message.payload) {
+                createLogEntry("info", "refreshUI payload", message.payload);
+                }
+            },
+            onStateChange: function (detail) {
+                renderSnapshot(detail.snapshot, { reason: detail.meta && detail.meta.manual ? "Manual refresh" : "State change" });
+            },
+            onRemoteEvent: function (message) {
+                createLogEntry("info", "Inbound event (" + (message.type || "unknown") + ")", message);
+            },
+            beforeBroadcast: function (payload) {
+                createLogEntry("info", "Broadcast requested", payload);
+                return true;
+            },
+            afterBroadcast: function (info) {
+                updateMetaPanel(syncInstance.getLastSnapshot());
+                createLogEntry(info.success ? "success" : "warning", "Broadcast delivered", info);
+            },
+            onPoll: function (snapshot) {
+                renderSnapshot(snapshot, { reason: "Polling refresh" });
+            },
+            });
+
+            var syncInstance = CrossDeviceSync.create(config);
+            localTabId = syncInstance.getTabId();
+            touchDevice(localTabId, {
+                event: "Sandbox initialised",
+                role: "This Tab",
+                incrementEvents: false,
+            });
+
+            userIdEl.textContent = DEMO_USER_ID;
+
+            syncInstance.refreshImmediate(function (snapshot) {
+            renderSnapshot(snapshot, { reason: "Initial load" });
+            });
+
+            createOrderForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = {
+                customerName: createOrderForm.customerName.value.trim(),
+                orderTotal: Number(createOrderForm.orderTotal.value),
+                priority: createOrderForm.priority.value,
+                items: Number(createOrderForm.items.value),
+            };
+
+            if (!data.customerName || !data.orderTotal) {
+                return;
+            }
+
+            setBusy(createOrderForm.querySelector("button[type=submit]"), true);
+
+            MockServer.createOrder(data)
+                .then(function (result) {
+                renderSnapshot(result.snapshot, { reason: "Order created" });
+                createLogEntry("success", "POST /orders", result.order);
+                syncInstance.broadcast({ type: "order-created", orderId: result.order.id });
+                createOrderForm.reset();
+                createOrderForm.items.value = 3;
+                })
+                .catch(function (err) {
+                createLogEntry("error", "POST /orders failed", err.message || err);
+                })
+                .finally(function () {
+                setBusy(createOrderForm.querySelector("button[type=submit]"), false);
+                });
+            });
+
+            fulfillOrderBtn.addEventListener("click", function () {
+            setBusy(fulfillOrderBtn, true);
+            MockServer.fulfillOldestProcessing()
+                .then(function (result) {
+                renderSnapshot(result.snapshot, { reason: "Order fulfilled" });
+                createLogEntry("success", "PATCH /orders/:id fulfil", result.order);
+                syncInstance.broadcast({ type: "order-fulfilled", orderId: result.order.id });
+                })
+                .catch(function (err) {
+                createLogEntry("error", "PATCH fulfil failed", err.message || err);
+                })
+                .finally(function () {
+                setBusy(fulfillOrderBtn, false);
+                });
+            });
+
+            cancelOrderBtn.addEventListener("click", function () {
+            setBusy(cancelOrderBtn, true);
+            MockServer.cancelLatestOrder()
+                .then(function (result) {
+                renderSnapshot(result.snapshot, { reason: "Order cancelled" });
+                createLogEntry("success", "PATCH /orders/:id cancel", result.order);
+                syncInstance.broadcast({ type: "order-cancelled", orderId: result.order.id });
+                })
+                .catch(function (err) {
+                createLogEntry("error", "Cancel request failed", err.message || err);
+                })
+                .finally(function () {
+                setBusy(cancelOrderBtn, false);
+                });
+            });
+
+            restockBtn.addEventListener("click", function () {
+            setBusy(restockBtn, true);
+            MockServer.restockWidgets()
+                .then(function (result) {
+                renderSnapshot(result.snapshot, { reason: "Inventory restocked" });
+                createLogEntry("success", "POST /inventory/restock", result);
+                syncInstance.broadcast({ type: "inventory-restocked", amount: result.amount });
+                })
+                .catch(function (err) {
+                createLogEntry("error", "Restock failed", err.message || err);
+                })
+                .finally(function () {
+                setBusy(restockBtn, false);
+                });
+            });
+
+            simulateRemoteBtn.addEventListener("click", function () {
+            setBusy(simulateRemoteBtn, true);
+            MockServer.simulateRemoteBroadcast()
+                .then(function (result) {
+                renderSnapshot(result.snapshot, { reason: "Simulated remote broadcast" });
+                createLogEntry("info", "Synthetic remote envelope published", result.envelope);
+                })
+                .catch(function (err) {
+                createLogEntry("error", "Remote simulation failed", err.message || err);
+                })
+                .finally(function () {
+                setBusy(simulateRemoteBtn, false);
+                });
+            });
+
+            window.addEventListener("beforeunload", function () {
+            syncInstance.destroy();
+            });
+        })();
+        </script>
+    </body>
+    </html>
+
