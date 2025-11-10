@@ -3,7 +3,7 @@
 [![License MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Status Experimental](https://img.shields.io/badge/status-experimental-orange.svg)](#-roadmap) [![Made with Vanilla JS](https://img.shields.io/badge/made%20with-vanilla%20JS-4C1.svg)](#-architecture-at-a-glance)
 
 > **CrossDeviceSync** — ultra-lightweight JavaScript library for broadcasting state changes across browser tabs and devices.  
-> **CrossDeviceSync** — უმარტივესი გზა აპის სტატუსის სინქრონიზაციისთვის მრავალ ტაბსა და მოწყობილობას შორის.
+> Build real-time cross-context experiences without external dependencies.
 
 ---
 
@@ -31,21 +31,21 @@
 
 CrossDeviceSync bridges the gap between multiple browser contexts using native browser capabilities. It automatically chooses the best transport available (`BroadcastChannel`, `localStorage`, custom) and guarantees delivery using an offline queue.
 
-**რატომ მნიშვნელოვანია?**
-- Admin პანელებში შეკვეთების სტატუსის განახლება რეალურ დროში
-- Dashboard-ებში სინქრონული მონაცემები მრავალი მონიტორისთვის
-- Collaborative აპებში მნიშვნელოვანი ივენთების შენახვა და განახლება
+**Why it matters**
+- Update order statuses in admin panels in real time
+- Keep dashboards in sync across large displays or kiosks
+- Power collaborative apps that share critical events instantly
 
 ---
 
 ## 🚀 Key Features
 
-- **Real-Time Sync (Tabs & Devices)** – milliseconds-ში განახლებული UI ყველა ღია ტაბში  
-- **Offline Resilience** – შეტყობინებების რიგი, რომელიც ინტერნეტის დაბრუნებისთანავე იგზავნება  
-- **Composable Hooks** – lifecycle callback-ები სრული კონტროლისთვის  
-- **Smart Fallbacks** – ავტომატური გადართვა `BroadcastChannel` ↔ `localStorage`  
-- **Preset Configurations** – წინასწარ მომზადებული კონფიგურაციები ყველაზე ხშირი სცენარებისთვის  
-- **Zero Dependencies** – ჯავშანივით მსუბუქი ბიბლიოთეკა vanilla JS-ით
+- **Real-Time Sync (Tabs & Devices)** – refresh UI across open tabs within milliseconds  
+- **Offline Resilience** – queue messages and deliver them the moment connectivity returns  
+- **Composable Hooks** – plug into lifecycle callbacks for complete control  
+- **Smart Fallbacks** – automatically swap between `BroadcastChannel` and `localStorage`  
+- **Preset Configurations** – ship with ready-to-use configurations for common scenarios  
+- **Zero Dependencies** – featherlight footprint powered by vanilla JavaScript
 
 ---
 
@@ -53,9 +53,9 @@ CrossDeviceSync bridges the gap between multiple browser contexts using native b
 
 Project ships with an interactive playground.
 
-- გახსენი `index.html` ერთდროულად ორ ტაბში  
-- სცადე შეკვეთის შექმნა, გაუქმება ან მარაგის შეცვლა  
-- მეორედ ღია ტაბში UI მყისიერად განახლდება  
+- Open `index.html` in two tabs at the same time  
+- Create, cancel, or restock an order  
+- Watch the companion tab update instantly  
 
 Want to record a GIF for the README? Use [Screen Studio](https://www.screen.studio/) or [LICEcap](https://www.cockos.com/licecap/) and drop it inside `docs/assets/`.
 
@@ -111,24 +111,24 @@ sync.refreshImmediate();
 
 ## 🧰 API Essentials
 
-| Method | აღწერა |
-|--------|--------|
-| `CrossDeviceSync.create(config)` | ქმნის სრულად მორგებულ instance-ს |
-| `CrossDeviceSync.createBasic(config)` | opinionated helper საწყისი პარამეტრებით |
-| `sync.broadcast(payload)` | აგზავნის შეტყობინებას ყველა ტაბში |
-| `sync.refreshImmediate()` | აიძულებს ახლავე განახლებას (polling bypass) |
-| `sync.destroy()` | ასუფთავებს რესურსებს და listener-ებს |
-| `sync.registerTransport(factory)` | ამატებს custom transport-ს |
+| Method | Description |
+|--------|-------------|
+| `CrossDeviceSync.create(config)` | Create a fully customized sync instance |
+| `CrossDeviceSync.createBasic(config)` | Quick helper with sensible defaults |
+| `sync.broadcast(payload)` | Send a message to every connected tab |
+| `sync.refreshImmediate()` | Trigger an on-demand refresh (bypass polling) |
+| `sync.destroy()` | Clean up listeners and release resources |
+| `sync.registerTransport(factory)` | Register a custom transport implementation |
 
 ---
 
 ## 🧩 Presets
 
-| Preset | რეალური გამოყენება | რა მოაქვს |
-|--------|-------------------|-----------|
-| `ajax` | REST API polling + offline queue | ავტომატური polling, retry logic |
-| `realtime` | WebSocket/SignalR გარემო | polling გამორთულია, სწრაფი broadcast |
-| `dashboard` | დიდ ეკრანებზე read-only მონაცემები | diff-based refresh, batching |
+| Preset | Ideal scenario | What it includes |
+|--------|----------------|------------------|
+| `ajax` | REST API polling + offline queue | Automatic polling, retry logic |
+| `realtime` | WebSocket/SignalR environments | Polling disabled, lean broadcast path |
+| `dashboard` | Read-only dashboards on big displays | Diff-based refresh and batching |
 
 ```js
 const ajaxPreset = CrossDeviceSync.presets.ajax({ pollInterval: 7000 });
@@ -144,36 +144,36 @@ const sync = CrossDeviceSync.create({
 
 ## 🪄 Lifecycle Hooks
 
-| Hook | როდის გამოიძახება | სასარგებლო მაგალითი |
-|------|-------------------|----------------------|
-| `getState(done)` | მდგომარეობის წამოღებისას | API call + cache merge |
-| `onStateChange(info)` | refresh-ის შემდეგ | UI repaint / toast |
-| `onRemoteEvent(message)` | სხვა ტაბიდან ივენთი მოვიდა | audit log update |
-| `beforeBroadcast(payload)` | გაგზავნამდე | validation ან rate-limit |
-| `afterBroadcast(info)` | გაგზავნის შემდეგ | telemetry ან fallback queue |
-| `beforeRefresh()` / `afterRefresh(snapshot)` | polling ციკლი | loading ინდიკატორები |
+| Hook | When it fires | Example use |
+|------|---------------|-------------|
+| `getState(done)` | When fetching the latest state | Combine API response with cached data |
+| `onStateChange(info)` | After state is refreshed | Trigger UI repaint or show toast notifications |
+| `onRemoteEvent(message)` | When a remote tab broadcasts an event | Append entries to an audit log |
+| `beforeBroadcast(payload)` | Right before a payload goes out | Validate or enforce rate limits |
+| `afterBroadcast(info)` | After attempting to send | Send telemetry or enqueue fallback |
+| `beforeRefresh()` / `afterRefresh(snapshot)` | During the polling cycle | Toggle loading indicators |
 
 ---
 
 ## ⚙️ Configuration Reference
 
-| პარამეტრი | ტიპი | აღწერა |
-|-----------|------|--------|
-| `userId` | `string` | საერთო იდენტიფიკატორი ტაბებს შორის |
-| `broadcastChannelName` | `string` | არხის სახელი (`"cross-device-sync"` by default) |
-| `storageKey` | `string` | `localStorage` fallback-ის გასაღები |
-| `enableOfflineQueue` | `boolean` | ჩართე/გამორთე რიგი |
-| `pollInterval` | `number` | polling ინტერვალი მილიწამებში |
-| `debug` | `boolean` | დამატებითი ლოგები განვითარებისთვის |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `userId` | `string` | Shared identifier across tabs |
+| `broadcastChannelName` | `string` | Channel name (`"cross-device-sync"` by default) |
+| `storageKey` | `string` | Fallback key for `localStorage` |
+| `enableOfflineQueue` | `boolean` | Enable or disable the message queue |
+| `pollInterval` | `number` | Polling interval in milliseconds |
+| `debug` | `boolean` | Toggle verbose logging for development |
 
 ---
 
 ## 🏗️ Architecture at a Glance
 
-1. **Transport Layer** – `BroadcastChannel`, `localStorage`, ან custom transport  
-2. **Serializer** – JSON envelope-ები with metadata (`origin`, `timestamp`)  
-3. **Router** – local dispatch to registered listeners და hooks  
-4. **Queue Manager** – offline-first retry მექანიზმი  
+1. **Transport Layer** – `BroadcastChannel`, `localStorage`, or custom transports  
+2. **Serializer** – JSON envelopes with metadata (`origin`, `timestamp`)  
+3. **Router** – local dispatch to registered listeners and hooks  
+4. **Queue Manager** – offline-first retry pipeline  
 
 ```mermaid
 flowchart TD
@@ -186,13 +186,13 @@ flowchart TD
   F --> G[refreshUI]
 ```
 
-*(Mermaid diagram rendertype განისაზღვრება GitHub-ში ავტომატურად.)*
+*(Mermaid diagram render type resolves automatically on GitHub.)*
 
 ---
 
 ## 🧪 Advanced Recipes
 
-### Custom Transport (მაგ. WebSocket)
+### Custom Transport (e.g., WebSocket)
 
 ```js
 sync.registerTransport((context) => ({
@@ -228,10 +228,10 @@ const sync = CrossDeviceSync.create({
 
 ## 🛠️ Development Workflow
 
-- `npm install` *(თუ ადგილობრივად იყენებ tooling-ს)*
-- გახსენი `index.html` და debug-ს ჩართე `?debug=true` query param-ით  
-- გამოიყენე DevTools → Application → Storage რომ ნახო queued შეტყობინებები  
-- ლინტინგი ან unit ტესტები? დაამატე შენს stack-ში (იხ. Roadmap)
+- Run `npm install` if you plan to integrate tooling locally  
+- Open `index.html` and enable debug mode with the `?debug=true` query param  
+- Use DevTools → Application → Storage to observe queued messages  
+- Add linting or unit tests to your stack as you extend the project (see Roadmap)
 
 ---
 
@@ -244,35 +244,35 @@ const sync = CrossDeviceSync.create({
 - [ ] Automated test suite (Jest / Vitest)  
 - [ ] Storybook-style documentation site  
 
-Want to help? იხილე [Contribution Guidelines](#-contributing) ქვემოთ.
+Want to help? Jump to the [Contribution Guidelines](#-contributing) below.
 
 ---
 
 ## 🤝 Contributing
 
-1. Fork & clone repository  
-2. შექმენი feature branch (`git checkout -b feature/amazing-idea`)  
-3. დაამატე იდეალურ შემთხვევაში ტესტები ან playground scenario  
-4. გაუშვი ლინტერი/ტესტები (თუ არსებობს)  
-5. გახსენი Pull Request აღწერითა და before/after GIF-ით  
+1. Fork & clone the repository  
+2. Create a feature branch (`git checkout -b feature/amazing-idea`)  
+3. Add tests or a playground scenario where possible  
+4. Run linters/tests (if configured)  
+5. Open a Pull Request with a clear description and before/after GIF  
 
-Issues, Feature Requests, და Questions – გახსენი GitHub Issues-ში.
+Report issues, feature requests, or questions via GitHub Issues.
 
 ---
 
 ## ❓ FAQ
 
-**Q: მუშაობს თუ არა Safari-ში?**  
-A: დიახ. Safari არ უჭერს მხარს `BroadcastChannel`-ს, ამიტომ fallback ხდება `localStorage`-ზე.
+**Q: Does it work in Safari?**  
+A: Yes. Safari falls back to the `localStorage` transport because it lacks native `BroadcastChannel` support.
 
-**Q: შემიძლია გამოვიყენო Node.js სერვერზე?**  
-A: ბიბლიოთეკა ბრაუზერისთვისაა. Server-side ბექენდს დასჭირდება საკუთარი transport.
+**Q: Can I use it on a Node.js server?**  
+A: The library targets the browser. Server-side usage requires a custom transport that runs in your backend.
 
-**Q: რა მოხდება თუ ტაბი დაიხურა?**  
-A: გაფილტრავს stale listeners-ს `destroy()`-ის ზარზე ან garbage collection-ის დროს.
+**Q: What if a tab closes unexpectedly?**  
+A: Stale listeners are removed when `destroy()` is called or via garbage collection safeguards.
 
-**Q: რა ხდება დიდ payload-ებთან?**  
-A: რეკომენდირებულია 10KB-მდე შეტყობინებები. მეტი ინფორმაციისთვის გამოიყენე custom serializer.
+**Q: How large can payloads be?**  
+A: We recommend keeping messages below 10 KB. For larger data, implement a custom serializer or persist the payload externally.
 
 ---
 
@@ -283,4 +283,4 @@ Created with ❤️ by Shako
 
 ---
 
-🎉 **CrossDeviceSync** გაძლევს მარტივ გზას რეალური სინქრონიზაციის ასაშენებლად — გამოიყენე როგორც micro-framework modern JS აპებში და დატესტე შენი იდეები sandbox-ში.
+🎉 **CrossDeviceSync** gives you a straight path to real-time synchronization—use it as a micro-framework in modern JS apps and iterate quickly in the sandbox.
