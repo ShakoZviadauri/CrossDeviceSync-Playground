@@ -59,6 +59,12 @@ Project ships with an interactive playground.
 
 Want to record a GIF for the README? Use [Screen Studio](https://www.screen.studio/) or [LICEcap](https://www.cockos.com/licecap/) and drop it inside `docs/assets/`.
 
+### Visual Preview
+
+![Sandbox demo preview](docs/assets/sandbox-demo.gif)
+
+> If you prefer a static image, replace the GIF with `docs/assets/sandbox-dashboard.png`.
+
 ---
 
 ## 📦 Installation
